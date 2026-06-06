@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Alert, Linking, ActivityIndicator, Platform } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Alert, Linking, ActivityIndicator, Platform, Modal, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import { useRouter } from 'expo-router';
@@ -19,6 +19,16 @@ export default function MenuPage() {
 
   // 🟢 State สำหรับเก็บรายชื่อผู้ติดต่อฉุกเฉินจากเบสจริง
   const [emergencyContacts, setEmergencyContacts] = useState<any[]>([]);
+
+  // 📝 State สำหรับ Modal เพิ่มข้อมูลทางการแพทย์
+  const [showAddMedicalModal, setShowAddMedicalModal] = useState(false);
+  const [medicalFormData, setMedicalFormData] = useState({
+    underlying_disease: '',
+    regular_medication: '',
+    blood_group: '',
+    drug_allergy: '',
+    hospital: '',
+  });
 
   useEffect(() => {
     async function fetchMenuData() {
@@ -111,6 +121,41 @@ export default function MenuPage() {
     }
   };
 
+  // 💾 บันทึกข้อมูลทางการแพทย์
+  const handleSaveMedical = async () => {
+    if (!medicalFormData.blood_group.trim()) {
+      Alert.alert('ข้อมูลไม่สมบูรณ์', 'กรุณากรอกหมู่เลือดอย่างน้อย');
+      return;
+    }
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData?.session?.user?.id;
+
+      if (userId) {
+        const { error } = await supabase
+          .from('medical_profiles')
+          .upsert({
+            user_id: userId,
+            underlying_disease: medicalFormData.underlying_disease,
+            regular_medication: medicalFormData.regular_medication,
+            blood_group: medicalFormData.blood_group,
+            drug_allergy: medicalFormData.drug_allergy,
+            hospital: medicalFormData.hospital,
+            updated_at: new Date().toISOString(),
+          });
+
+        if (!error) {
+          setMedicalProfile(medicalFormData);
+          setShowAddMedicalModal(false);
+          Alert.alert('สำเร็จ', 'บันทึกข้อมูลทางการแพทย์แล้ว');
+        }
+      }
+    } catch (error) {
+      Alert.alert('ข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้');
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -130,7 +175,18 @@ export default function MenuPage() {
 
       {/* 🏥 1. ข้อมูลทางการแพทย์ (ดึงจาก medical_profiles) */}
       <View style={styles.medicalCardWithBorder}>
-        <Text style={styles.cardMainHeader}>ข้อมูลทางการแพทย์ (ฉุกเฉิน)</Text>
+        <View style={styles.cardHeaderWithButton}>
+          <Text style={styles.cardMainHeader}>ข้อมูลทางการแพทย์ (ฉุกเฉิน)</Text>
+          <TouchableOpacity
+            style={styles.addButtonSmall}
+            onPress={() => {
+              setMedicalFormData(medicalProfile);
+              setShowAddMedicalModal(true);
+            }}
+          >
+            <Ionicons name="add" size={20} color="#FFF" />
+          </TouchableOpacity>
+        </View>
         
         <View style={styles.medDataRow}>
           <Text style={styles.medLabel}>โรคประจำตัว :</Text>
@@ -213,6 +269,99 @@ export default function MenuPage() {
       </View>
 
     </ScrollView>
+
+    {/* 📝 MODAL - ฟอร์มเพิ่มข้อมูลทางการแพทย์ */}
+    <Modal
+      visible={showAddMedicalModal}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setShowAddMedicalModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          {/* Header Modal */}
+          <View style={styles.modalHeader}>
+            <TouchableOpacity onPress={() => setShowAddMedicalModal(false)}>
+              <Ionicons name="close" size={24} color="#1E293B" />
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>เพิ่มข้อมูลทางการแพทย์</Text>
+            <View style={{ width: 24 }} />
+          </View>
+
+          {/* Form Fields */}
+          <ScrollView
+            style={styles.modalForm}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>โรคประจำตัว</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="เช่น เบาหวาน, ความดันโลหิตสูง"
+                value={medicalFormData.underlying_disease}
+                onChangeText={(text) => setMedicalFormData({ ...medicalFormData, underlying_disease: text })}
+              />
+            </View>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>ยาประจำตัว</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="เช่น ไอบูโปรเฟน, อสไปริน"
+                value={medicalFormData.regular_medication}
+                onChangeText={(text) => setMedicalFormData({ ...medicalFormData, regular_medication: text })}
+              />
+            </View>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>หมู่เลือด *</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="เช่น A, B, AB, O"
+                value={medicalFormData.blood_group}
+                onChangeText={(text) => setMedicalFormData({ ...medicalFormData, blood_group: text })}
+              />
+            </View>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>แพ้ยา</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="เช่น เพนิซิลิน"
+                value={medicalFormData.drug_allergy}
+                onChangeText={(text) => setMedicalFormData({ ...medicalFormData, drug_allergy: text })}
+              />
+            </View>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>โรงพยาบาลประจำ</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="เช่น โรงพยาบาลสิรินธร"
+                value={medicalFormData.hospital}
+                onChangeText={(text) => setMedicalFormData({ ...medicalFormData, hospital: text })}
+              />
+            </View>
+          </ScrollView>
+
+          {/* Action Buttons */}
+          <View style={styles.modalActions}>
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setShowAddMedicalModal(false)}
+            >
+              <Text style={styles.cancelButtonText}>ยกเลิก</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={handleSaveMedical}
+            >
+              <Text style={styles.saveButtonText}>บันทึก</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -228,6 +377,8 @@ const styles = StyleSheet.create({
   },
   cardMainHeader: { fontSize: 14, fontWeight: '700', color: '#334155', textAlign: 'center', marginBottom: 16 },
   cardMainHeaderCenter: { fontSize: 14, fontWeight: '700', color: '#334155', textAlign: 'center', marginBottom: 14 },
+  cardHeaderWithButton: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  addButtonSmall: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#34577C', justifyContent: 'center', alignItems: 'center' },
   medDataRow: { flexDirection: 'row', marginBottom: 8 },
   medLabel: { width: 125, fontSize: 13, fontWeight: '600', color: '#475569' },
   medValue: { flex: 1, fontSize: 13, fontWeight: '500', color: '#64748B' },
