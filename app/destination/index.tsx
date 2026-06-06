@@ -12,6 +12,15 @@ import {
     View,
 } from "react-native";
 
+// สร้างอินเตอร์เฟซระบุประเภทข้อมูลสำหรับรองรับการเพิ่มพิกัดจริง
+interface Destination {
+  id: string;
+  title: string;
+  date: string;
+  distance: string;
+  time: string;
+}
+
 export default function DestinationPage() {
   const router = useRouter();
   const [searchText, setSearchText] = useState("");
@@ -138,6 +147,7 @@ export default function DestinationPage() {
     },
   ];
 
+<<<<<<< HEAD
   // 🏠 จำลองข้อมูลรายการจุดหมายปลายทาง "บ้าน" 4 รายการตามดีไซน์ Figma
   const [destinations, setDestinations] = useState<any[]>([
     // { id: '1', title: 'บ้าน', date: '5 มี.ค. 2026', distance: '45.2 กม.', time: '10:30 น.' },
@@ -145,6 +155,27 @@ export default function DestinationPage() {
     // { id: '3', title: 'บ้าน', date: '5 มี.ค. 2026', distance: '45.2 กม.', time: '10:30 น.' },
     // { id: '4', title: 'บ้าน', date: '4 มี.ค. 2026', distance: '45.2 กม.', time: '10:30 น.' },
   ]);
+=======
+  // 🎯 เคลียร์ค่าก้อนอาร์เรย์สมมติทิ้งทั้งหมด เพื่อให้หน้าจอเริ่มต้นว่างเปล่าคลีน ๆ ตามสั่งครับพี่!
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+
+  // ฟังก์ชันจำลองสำหรับปุ่มกดเครื่องหมายบวก (+) เพื่อเพิ่มจุดหมายใหม่เข้าสเตทจริง
+  const handleAddNewDestination = () => {
+    const newPlace: Destination = {
+      id: Date.now().toString(),
+      title: 'จุดหมายใหม่ที่บันทึก',
+      date: 'วันนี้',
+      distance: '0.0 กม.',
+      time: '--:-- น.'
+    };
+    setDestinations([newPlace, ...destinations]);
+  };
+
+  // Logic ระบบค้นหา: ทำงานกลั่นกรองแบบ Real-time เช่นเดิม
+  const filteredDestinations = destinations.filter((item) =>
+    item.title.toLowerCase().includes(searchText.toLowerCase())
+  );
+>>>>>>> origin/main
 
   // ➕ เปิด Modal เพื่อเพิ่มจุดหมายปลายทาง
   const handleOpenAddModal = () => {
@@ -265,22 +296,40 @@ export default function DestinationPage() {
 
   return (
     <View style={styles.container}>
+<<<<<<< HEAD
       {/* 👤 Header ส่วนบน: ปุ่มย้อนกลับ, หัวข้อ, และปุ่มบวก */}
       <View style={styles.headerRow}>
         <TouchableOpacity
           style={styles.circularHeaderButton}
           onPress={() => router.back()}
+=======
+      
+      {/* 👤 Header ส่วนบน: จัดการปุ่มย้อนกลับให้คงที่ปลอดภัย */}
+      <View style={styles.headerRow}>
+        <TouchableOpacity 
+          style={styles.circularHeaderButton} 
+          onPress={() => router.replace('/(tabs)')} 
+>>>>>>> origin/main
           activeOpacity={0.7}
         >
           <Ionicons name="chevron-back" size={22} color="#475569" />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>เลือกจุดหมายปลายทาง</Text>
+<<<<<<< HEAD
 
         <TouchableOpacity
           style={styles.circularHeaderButton}
           onPress={handleOpenAddModal}
           activeOpacity={0.7}
+=======
+        
+        {/* ปุ่มบวกสำหรับเพิ่มพิกัดทางลัด */}
+        <TouchableOpacity 
+          style={styles.circularHeaderButton} 
+          activeOpacity={0.7}
+          onPress={handleAddNewDestination}
+>>>>>>> origin/main
         >
           <Ionicons name="add" size={22} color="#475569" />
         </TouchableOpacity>
@@ -301,15 +350,30 @@ export default function DestinationPage() {
             placeholderTextColor="#94A3B8"
             value={searchText}
             onChangeText={setSearchText}
+<<<<<<< HEAD
             onFocus={handleOpenAddModal}
+=======
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+>>>>>>> origin/main
           />
-          <TouchableOpacity style={styles.mapIconBtn} activeOpacity={0.6}>
+          {searchText.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchText('')} style={{ marginRight: 8 }}>
+              <Ionicons name="close-circle" size={16} color="#94A3B8" />
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity 
+            style={styles.mapIconBtn} 
+            activeOpacity={0.6}
+            onPress={() => router.push('/map')}
+          >
             <Ionicons name="map-outline" size={20} color="#475569" />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* 📜 รายการจุดหมายปลายทาง (Scrollable List) */}
+<<<<<<< HEAD
       {destinations.length === 0 ? (
         // 🎨 EMPTY STATE - ไม่มีจุดหมายปลายทาง
         <View style={styles.emptyStateContainer}>
@@ -347,6 +411,82 @@ export default function DestinationPage() {
                 <View style={styles.homeIconBlueBox}>
                   <Ionicons name="home" size={24} color="#FFF" />
                 </View>
+=======
+      <ScrollView style={styles.scrollArea} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {destinations.length === 0 ? (
+          // 🌟 กรณีที่ 1: หน้าจอคลีนบริสุทธิ์ ยังไม่มีข้อมูลใด ๆ ในเครื่องเลย
+          <View style={styles.emptyContainer}>
+            <View style={styles.emptyIconCircle}>
+              <Ionicons name="map-outline" size={36} color="#94A3B8" />
+            </View>
+            <Text style={styles.emptyMainText}>ยังไม่มีประวัติจุดหมายปลายทาง</Text>
+            <Text style={styles.emptySubText}>คุณสามารถค้นหาตำแหน่งด้านบน หรือกดปุ่มเครื่องหมายบวกเพื่อบันทึกสถานที่โปรดได้ครับ</Text>
+            
+            <TouchableOpacity 
+              style={styles.addFirstPlaceBtn}
+              activeOpacity={0.8}
+              onPress={handleAddNewDestination}
+            >
+              <Ionicons name="add-circle-outline" size={18} color="#FFF" />
+              <Text style={styles.addFirstPlaceText}>เพิ่มจุดหมายแรก</Text>
+            </TouchableOpacity>
+          </View>
+        ) : filteredDestinations.length > 0 ? (
+          // กรณีที่ 2: มีข้อมูลประวัติการบันทึกอยู่ และแสดงผลการกรองค้นหาตามจริง
+          filteredDestinations.map((item) => (
+            <TouchableOpacity 
+              key={item.id} 
+              style={styles.destinationItemCard} 
+              activeOpacity={0.7}
+              onPress={() => router.push('/map')} 
+            >
+              <View style={styles.cardInternalRow}>
+                
+                <View style={styles.homeIconBlueBox}>
+                  <Ionicons 
+                    name={item.title.includes('บ้าน') ? "home" : "location-sharp"} 
+                    size={22} 
+                    color="#FFF" 
+                  />
+                </View>
+
+                <View style={styles.destinationDetailContent}>
+                  <View style={styles.titleAndArrowRow}>
+                    <Text style={styles.destinationTitleText}>{item.title}</Text>
+                    <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                  </View>
+                  
+                  <View style={styles.metaDataInfoRow}>
+                    <View style={styles.metaDataColumn}>
+                      <Text style={styles.metaLabelText}>วันที่</Text>
+                      <Text style={styles.metaValueText}>{item.date}</Text>
+                    </View>
+                    
+                    <View style={styles.metaDataColumn}>
+                      <Text style={styles.metaLabelText}>ระยะทาง</Text>
+                      <Text style={styles.metaValueText}>{item.distance}</Text>
+                    </View>
+                    
+                    <View style={styles.metaDataColumn}>
+                      <Text style={styles.metaLabelText}>เวลา</Text>
+                      <Text style={styles.metaValueText}>{item.time}</Text>
+                    </View>
+                  </View>
+
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))
+        ) : (
+          // กรณีที่ 3: ผู้ใช้พิมพ์ค้นหาชื่อสถานที่อยู่ แต่ระบบค้นหาในอาร์เรย์แล้วไม่พบคำตรงกัน
+          <View style={styles.emptyContainer}>
+            <Ionicons name="search-outline" size={44} color="#94A3B8" style={{ marginBottom: 10 }} />
+            <Text style={styles.emptyMainText}>ไม่พบจุดหมายปลายทางที่ค้นหา</Text>
+            <Text style={styles.emptySubText}>ลองตรวจสอบตัวอักษรหรือพิมพ์ใหม่อีกครั้งครับพี่</Text>
+          </View>
+        )}
+      </ScrollView>
+>>>>>>> origin/main
 
                 {/* ซีกขวา: ข้อมูลรายละเอียดทั้งหมด */}
                 <View style={styles.destinationDetailContent}>
@@ -506,7 +646,11 @@ export default function DestinationPage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+<<<<<<< HEAD
     backgroundColor: "#F1F5F9", // พื้นหลังสีเทาอ่อน สบายตาอิงตาม Mockup
+=======
+    backgroundColor: '#F1F5F9', 
+>>>>>>> origin/main
   },
   headerRow: {
     flexDirection: "row",
@@ -520,10 +664,16 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
+<<<<<<< HEAD
     backgroundColor: "#FFF",
     justifyContent: "center",
     alignItems: "center",
     // ทำเงาขอบปุ่มกลมด้านบน
+=======
+    backgroundColor: '#FFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+>>>>>>> origin/main
     elevation: 3,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -626,8 +776,12 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
+<<<<<<< HEAD
     borderColor: "#E2E8F0",
     // ทำมิติเงาซ้อนหลังการ์ดแต่ละใบให้ลอยนูนสวยงาม
+=======
+    borderColor: '#E2E8F0',
+>>>>>>> origin/main
     elevation: 4,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 3 },
@@ -642,9 +796,15 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
+<<<<<<< HEAD
     backgroundColor: "#34577C", // สีฟ้าน้ำเงินสไตล์ไอคอนบ้านในรูปดีไซน์
     justifyContent: "center",
     alignItems: "center",
+=======
+    backgroundColor: '#34577C', 
+    justifyContent: 'center',
+    alignItems: 'center',
+>>>>>>> origin/main
     marginRight: 14,
   },
   destinationDetailContent: {
@@ -680,6 +840,7 @@ const styles = StyleSheet.create({
     color: "#475569",
     fontWeight: "600",
   },
+<<<<<<< HEAD
   // 🎯 MODAL STYLES
   modalOverlay: {
     flex: 1,
@@ -840,3 +1001,52 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
 });
+=======
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+    paddingHorizontal: 20,
+  },
+  emptyIconCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#F8FAFC',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  emptyMainText: {
+    fontSize: 15,
+    color: '#334155',
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+  emptySubText: {
+    fontSize: 12,
+    color: '#94A3B8',
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginBottom: 20,
+  },
+  addFirstPlaceBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#004368',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+    elevation: 2,
+  },
+  addFirstPlaceText: {
+    color: '#FFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+});
+>>>>>>> origin/main
